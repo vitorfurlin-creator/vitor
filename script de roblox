@@ -60,7 +60,7 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
             startFlying()
             flyMovement()
         else
-            stopFlying()
+            stopFlying(m)
         end
     end
 end)
