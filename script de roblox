@@ -1,0 +1,69 @@
+-- Variáveis principais
+local UserInputService = game:GetService("UserInputService")
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local flying = false
+local flightSpeed = 50 -- Velocidade do voo
+
+-- Função para ativar o voo
+local function startFlying()
+    flying = true
+    humanoid.PlatformStand = true  -- Impede o personagem de cair ou andar normalmente
+end
+
+-- Função para desativar o voo
+local function stopFlying()
+    flying = false
+    humanoid.PlatformStand = false
+end
+
+-- Função que move o jogador para cima, para baixo e faz ele se mover no ar
+local function flyMovement()
+    while flying do
+        local bodyVelocity = character:FindFirstChild("BodyVelocity")
+        if not bodyVelocity then
+            bodyVelocity = Instance.new("BodyVelocity")
+            bodyVelocity.MaxForce = Vector3.new(100000, 100000, 100000)
+            bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+            bodyVelocity.Parent = character:WaitForChild("HumanoidRootPart")
+        end
+
+        -- Movimentos para o voo
+        local moveDirection = Vector3.new()
+        if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+            moveDirection = moveDirection + character.HumanoidRootPart.CFrame.LookVector
+        end
+        if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+            moveDirection = moveDirection - character.HumanoidRootPart.CFrame.LookVector
+        end
+        if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+            moveDirection = moveDirection - character.HumanoidRootPart.CFrame.RightVector
+        end
+        if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+            moveDirection = moveDirection + character.HumanoidRootPart.CFrame.RightVector
+        end
+
+        -- A velocidade de voo é ajustada por 'flightSpeed'
+        bodyVelocity.Velocity = Vector3.new(moveDirection.X * flightSpeed, bodyVelocity.Velocity.Y, moveDirection.Z * flightSpeed)
+
+        wait(0.1)
+    end
+end
+
+-- Detectar quando o jogador pressiona a tecla 'F' para começar ou parar de voar
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    
+    if input.KeyCode == Enum.KeyCode.F then
+        if not flying then
+            startFlying()
+            flyMovement()
+        else
+            stopFlying()
+        end
+    end
+end)
+
+-- Garantir que o personagem fique na posição correta ao voar
+character:Wa
