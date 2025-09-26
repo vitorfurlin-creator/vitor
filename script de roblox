@@ -19,7 +19,7 @@ local function stopFlying()
 end
 
 -- Função que move o jogador para cima, para baixo e faz ele se mover no ar
-local function flyMovement()
+local function flyMovement(200)
     while flying do
         local bodyVelocity = character:FindFirstChild("BodyVelocity")
         if not bodyVelocity then
